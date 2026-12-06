@@ -761,7 +761,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;min-height:64px;lin
    ============================================================ */
 
 const STORE_KEY = 'personal_ledger_v1';
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 
 const CURRENCIES = {
   CNY:{ name:'人民币', sym:'¥' },
@@ -981,11 +981,13 @@ let stockSearchTimer = null;
 let stockSearchToken = 0;
 
 function save(){
+  state.updatedAt = Date.now();
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(state));
   } catch(e){
     toast('保存失败：浏览器存储空间不可用', true);
   }
+  if (!applyingRemote && syncConfigured()) scheduleSyncPush();
 }
 
 function load(){
@@ -1008,6 +1010,7 @@ function normalize(obj){
   s.settings.hide = !!s.settings.hide;
   s.settings.autoQuote = s.settings.autoQuote !== false;
   s.quotesUpdatedAt = num(s.quotesUpdatedAt);
+  s.updatedAt = num(s.updatedAt);
   s.accounts = (s.accounts||[]).map(a=>{
     const type = a.type === 'liability' ? 'liability' : 'asset';
     const symbol = sanitizeSymbol(a.symbol);
@@ -1578,6 +1581,290 @@ function resolveRawSymbol(input){
   if (/^\d{1,5}$/.test(s)) return normalizeSymbol('hk', s);
   if (/^[A-Za-z][A-Za-z.\-]*$/.test(s)) return normalizeSymbol('us', s);
   return '';
+}
+
+/* ---------------- 云同步（GitHub Gist，加密） ----------------
+   数据用口令 AES-256-GCM 加密后存到用户自己的 GitHub Gist。
+   GitHub 上只有密文；口令不离开设备。 */
+const SYNC_KEY = 'personal_ledger_sync';
+let syncTimer = null;
+let syncBusy = false;
+let applyingRemote = false;
+let syncFailNotified = 0;
+
+function loadSyncCfg(){
+  try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch(e){ return {}; }
+}
+function saveSyncCfg(cfg){
+  localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+}
+function syncConfigured(){
+  const c = loadSyncCfg();
+  return !!(c.gistId && c.pass);
+}
+
+function b64FromBytes(bytes){
+  let s = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH){
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  }
+  return btoa(s);
+}
+function bytesFromB64(b64){
+  const s = atob(b64);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+async function syncKeyFromPass(pass, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:120000, hash:'SHA-256' },
+    base,
+    { name:'AES-GCM', length:256 },
+    false,
+    ['encrypt','decrypt']
+  );
+}
+async function syncEncrypt(obj, pass){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await syncKeyFromPass(pass, salt);
+  const data = new TextEncoder().encode(JSON.stringify(obj));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, data));
+  const out = new Uint8Array(16 + 12 + ct.length);
+  out.set(salt, 0);
+  out.set(iv, 16);
+  out.set(ct, 28);
+  return b64FromBytes(out);
+}
+async function syncDecrypt(b64, pass){
+  const all = bytesFromB64(b64);
+  const salt = all.subarray(0, 16);
+  const iv = all.subarray(16, 28);
+  const ct = all.subarray(28);
+  const key = await syncKeyFromPass(pass, salt);
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+async function ghFetch(path, token, init){
+  const headers = Object.assign(
+    { 'Accept':'application/vnd.github+json' },
+    token ? { 'Authorization':'Bearer ' + token } : {},
+    (init && init.headers) || {}
+  );
+  const res = await fetch('https://api.github.com' + path, Object.assign({}, init, { headers }));
+  if (!res.ok){
+    let msg = 'HTTP ' + res.status;
+    try { const j = await res.json(); if (j && j.message) msg = j.message; } catch(e){}
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+async function gistGetFile(gistId, token){
+  const g = await ghFetch('/gists/' + encodeURIComponent(gistId), token || '');
+  const f = g && g.files && g.files['ledger.dat'];
+  if (!f) return null;
+  if (f.truncated && f.raw_url){
+    const res = await fetch(f.raw_url);
+    if (!res.ok) throw new Error('raw HTTP ' + res.status);
+    return await res.text();
+  }
+  return f.content || null;
+}
+async function gistCreate(token, content){
+  const g = await ghFetch('/gists', token, {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ description:'personal-ledger-sync', public:false, files:{ 'ledger.dat':{ content } } })
+  });
+  return g.id;
+}
+async function gistUpdate(gistId, token, content){
+  await ghFetch('/gists/' + encodeURIComponent(gistId), token, {
+    method:'PATCH',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ files:{ 'ledger.dat':{ content } } })
+  });
+}
+
+function syncErrMsg(e){
+  const s = String((e && e.message) || e || '');
+  if (e && (e.status === 401 || /Bad credentials/i.test(s))) return 'Token 无效或已失效';
+  if (e && e.status === 403) return 'Token 权限不足（需勾选 gist）';
+  if (e && e.status === 404) return '云端不存在或需要填写 Token';
+  if (/OperationError|decrypt/i.test(s)) return '口令不正确';
+  return s || '网络异常';
+}
+
+function applyRemoteState(data){
+  applyingRemote = true;
+  try {
+    state = normalize(data);
+    ui.draft = null; ui.acctQuery = ''; ui.openSnapshot = null;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+    render();
+  } finally {
+    applyingRemote = false;
+  }
+}
+
+async function syncPull(opts){
+  const silent = !!(opts && opts.silent);
+  if (!syncConfigured()) return false;
+  const cfg = loadSyncCfg();
+  try {
+    const raw = await gistGetFile(cfg.gistId, cfg.token || '');
+    if (!raw){ if (!silent) toast('云端还没有数据', true); return false; }
+    let payload;
+    try { payload = await syncDecrypt(raw, cfg.pass); }
+    catch(e){ if (!silent) toast('云端同步失败：口令不正确', true); return false; }
+    if (payload && payload.data && Array.isArray(payload.data.accounts)){
+      if (payload.token && payload.token !== (cfg.token || '')){
+        cfg.token = payload.token;
+        saveSyncCfg(cfg);
+      }
+      const remoteAt = num(payload.data.updatedAt);
+      if (remoteAt > num(state.updatedAt)){
+        applyRemoteState(payload.data);
+        if (!silent) toast('已从云端同步最新数据');
+        return true;
+      }
+      if (!silent) toast('本地已是最新');
+      return false;
+    }
+    if (!silent) toast('云端数据格式异常', true);
+    return false;
+  } catch(e){
+    if (!silent) toast('云端同步失败：' + syncErrMsg(e), true);
+    return false;
+  }
+}
+
+async function syncPush(opts){
+  const manual = !!(opts && opts.manual);
+  const silent = !manual;
+  if (!syncConfigured()) return false;
+  const cfg = loadSyncCfg();
+  if (!cfg.token){
+    if (manual) toast('本设备缺少 Token，请重新绑定云同步', true);
+    return false;
+  }
+  try {
+    const payload = { v:1, token: cfg.token, data: state };
+    const content = await syncEncrypt(payload, cfg.pass);
+    await gistUpdate(cfg.gistId, cfg.token, content);
+    cfg.lastSyncAt = Date.now();
+    saveSyncCfg(cfg);
+    if (!silent) toast('已上传到云端');
+    return true;
+  } catch(e){
+    const now = Date.now();
+    if (!silent || now - syncFailNotified > 300000){
+      syncFailNotified = now;
+      toast('云端上传失败：' + syncErrMsg(e), true);
+    }
+    return false;
+  }
+}
+
+function scheduleSyncPush(){
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(()=>{ syncPush({ silent:true }); }, 2500);
+}
+
+async function syncNow(){
+  if (!syncConfigured()){ toast('请先在设置里配置云同步', true); return; }
+  syncBusy = true;
+  try {
+    const pulled = await syncPull({ silent:true });
+    if (pulled){
+      toast('已从云端同步最新数据');
+      render();
+      return;
+    }
+    const ok = await syncPush({ manual:true });
+    if (ok) render();
+  } finally {
+    syncBusy = false;
+  }
+}
+
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; } catch(e){}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch(e){ return false; }
+}
+
+async function syncCreate(){
+  const token = ($('#syncToken') ? $('#syncToken').value : '').trim();
+  const pass = ($('#syncPass') ? $('#syncPass').value : '').trim();
+  if (!token){ toast('请填写 GitHub Token', true); return; }
+  if (pass.length < 4){ toast('同步口令至少 4 位', true); return; }
+  toast('正在创建云端存储…');
+  try {
+    const payload = { v:1, token, data: state };
+    const content = await syncEncrypt(payload, pass);
+    const gistId = await gistCreate(token, content);
+    saveSyncCfg({ gistId, pass, token, lastSyncAt: Date.now() });
+    render();
+    toast('云同步已开启');
+  } catch(e){
+    toast('创建失败：' + syncErrMsg(e), true);
+  }
+}
+
+async function syncBind(){
+  const code = ($('#syncBindCode') ? $('#syncBindCode').value : '').trim();
+  const pass = ($('#syncBindPass') ? $('#syncBindPass').value : '').trim();
+  const token = ($('#syncBindToken') ? $('#syncBindToken').value : '').trim();
+  let gistId = '', tok = token;
+  if (code.indexOf('SYNC1.') === 0){
+    try {
+      const o = JSON.parse(atob(code.slice(6)));
+      gistId = o.g || '';
+      tok = tok || (o.t || '');
+    } catch(e){}
+  } else {
+    gistId = code;
+  }
+  if (!gistId){ toast('请填写配置码或 Gist ID', true); return; }
+  if (!pass){ toast('请填写同步口令', true); return; }
+  try {
+    const raw = await gistGetFile(gistId, tok);
+    if (!raw){ toast('云端没有找到数据', true); return; }
+    const payload = await syncDecrypt(raw, pass);
+    saveSyncCfg({ gistId, pass, token: payload.token || tok, lastSyncAt: Date.now() });
+    if (payload.data && num(payload.data.updatedAt) > num(state.updatedAt)){
+      applyRemoteState(payload.data);
+    } else {
+      render();
+    }
+    toast('已绑定云端');
+  } catch(e){
+    toast('绑定失败：' + syncErrMsg(e), true);
+  }
+}
+
+async function copySyncCode(){
+  const cfg = loadSyncCfg();
+  if (!cfg.gistId){ toast('请先配置云同步', true); return; }
+  const code = 'SYNC1.' + btoa(JSON.stringify({ g: cfg.gistId, t: cfg.token || '' }));
+  const ok = await copyText(code);
+  toast(ok ? '配置码已复制，去新设备粘贴' : '复制失败，请手动记录 Gist ID', !ok);
 }
 
 /* ---------------- 统计 ---------------- */
@@ -2768,6 +3055,61 @@ function renderSettings(){
     </section>
 
     <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">云同步（多设备）</div>
+          <div class="card-sub">数据加密后存到你自己的 GitHub，手机与电脑互通</div>
+        </div>
+      </div>
+      ${(() => {
+        const sc = loadSyncCfg();
+        if (sc.gistId && sc.pass){
+          const shortId = String(sc.gistId).slice(0, 10);
+          return `
+          <div class="set-row">
+            <div><div class="sl">状态</div><div class="sd">已连接 · Gist ${esc(shortId)}… · ${sc.lastSyncAt ? formatUpdatedAt(sc.lastSyncAt) + ' 同步' : '尚未同步'}</div></div>
+            <div class="sc"><button class="btn ghost sm" data-act="sync-now">${icon('refresh')}立即同步</button></div>
+          </div>
+          <div class="set-row">
+            <div><div class="sl">新设备接入</div><div class="sd">复制配置码，在新设备设置里粘贴并输入同一口令</div></div>
+            <div class="sc"><button class="btn ghost sm" data-act="sync-copy-code">复制配置码</button></div>
+          </div>
+          <div class="set-row">
+            <div><div class="sl" style="color:#a1553d">解除绑定</div><div class="sd">只解绑本设备，云端数据保留，可随时重新绑定</div></div>
+            <div class="sc"><button class="btn danger sm" data-act="sync-unbind">解绑</button></div>
+          </div>
+          <p class="hint" style="margin:10px 0 0">打开页面自动拉取，修改后约 3 秒自动上传。同一时间请只在一台设备上修改数据。</p>`;
+        }
+        return `
+        <div class="set-row">
+          <div><div class="sl">GitHub Token</div><div class="sd">头像 → Settings → Developer settings → Personal access tokens（classic）→ 勾选 gist 权限生成</div></div>
+          <div class="sc"><input id="syncToken" type="password" class="input" style="width:170px" placeholder="ghp_…" autocomplete="off"></div>
+        </div>
+        <div class="set-row">
+          <div><div class="sl">同步口令</div><div class="sd">加密密钥，所有设备用同一个；忘记后云端数据无法恢复</div></div>
+          <div class="sc"><input id="syncPass" type="password" class="input" style="width:170px" placeholder="至少 4 位" autocomplete="off"></div>
+        </div>
+        <div class="set-row" style="border-bottom:0">
+          <button class="btn primary sm" data-act="sync-create">创建云端并上传</button>
+        </div>
+        <div class="divider"></div>
+        <div class="eyebrow" style="margin-bottom:8px">已有云端（新设备绑定）</div>
+        <div class="set-row">
+          <div><div class="sl">配置码或 Gist ID</div></div>
+          <div class="sc"><input id="syncBindCode" class="input" style="width:170px" placeholder="SYNC1.xxx 或纯 ID" autocomplete="off"></div>
+        </div>
+        <div class="set-row">
+          <div><div class="sl">同步口令</div></div>
+          <div class="sc"><input id="syncBindPass" type="password" class="input" style="width:170px" autocomplete="off"></div>
+        </div>
+        <div class="set-row" style="border-bottom:0">
+          <button class="btn soft sm" data-act="sync-bind">绑定并同步</button>
+        </div>
+        <p class="hint" style="margin:10px 0 0">原理：数据用你的口令做 AES-256 加密后存到你的 GitHub 私密 Gist，云端只有密文。不配置此功能不影响单机使用。</p>`;
+      })()}
+    </section>
+
+    <section class="card">
       <div class="card-head"><div class="card-title">怎么用</div></div>
       <div style="display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;gap:12px">
@@ -2795,7 +3137,7 @@ function renderSettings(){
         <div><div class="sl">数据位置</div><div class="sd">浏览器 localStorage，键名 ${STORE_KEY}</div></div>
       </div>
       <div class="set-row">
-        <div><div class="sl">隐私</div><div class="sd">账户与金额只存本机；联网仅用于向东方财富取行情和搜股票，不上传任何金额</div></div>
+        <div><div class="sl">隐私</div><div class="sd">默认只存本机；开启云同步后为口令加密上传，平台只见密文</div></div>
       </div>
       <div class="set-row">
         <div><div class="sl">行情来源</div><div class="sd">东方财富报价与搜索（腾讯财经备用）；覆盖 A股 / 港股 / 美股与 ETF</div></div>
@@ -3596,6 +3938,19 @@ function handleViewClick(e){
     toast(state.settings.autoQuote ? '已开启自动刷新行情' : '已关闭自动刷新行情');
     return;
   }
+  if (act === 'sync-create'){ syncCreate(); return; }
+  if (act === 'sync-bind'){ syncBind(); return; }
+  if (act === 'sync-now'){ syncNow(); return; }
+  if (act === 'sync-copy-code'){ copySyncCode(); return; }
+  if (act === 'sync-unbind'){
+    confirmModal({
+      title:'解除云同步？',
+      text:'仅解绑本设备，云端加密数据保留，之后可随时重新绑定。',
+      okText:'解绑',
+      onOk(){ localStorage.removeItem(SYNC_KEY); render(); toast('已解除云同步'); }
+    });
+    return;
+  }
   if (act === 'export-json'){ exportJSON(); return; }
   if (act === 'export-csv'){ exportCSV(); return; }
   if (act === 'import-json'){ const f = $('#importFile'); if (f) f.click(); return; }
@@ -3699,6 +4054,8 @@ function handleModalClick(e){
   render();
 
   bindEvents();
+
+  if (syncConfigured()) setTimeout(()=> syncPull({ silent:true }), 500);
 
   if (state.settings.autoQuote && state.accounts.some(a=>a.symbol)){
     setTimeout(()=> refreshQuotes({ silent:true }), 400);
