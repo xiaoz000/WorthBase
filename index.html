@@ -353,6 +353,7 @@ a{color:var(--brand);text-decoration:none}
 .q-flat{color:var(--ink-3);font-variant-numeric:tabular-nums}
 .acct-name .sub .sep{color:var(--ink-4);margin:0 1px}
 .live-dot{width:6px;height:6px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 3px rgba(44,138,100,.13);flex:none;display:inline-block}
+.live-dot.warn{background:#b58a4e;box-shadow:0 0 0 3px rgba(181,138,78,.15)}
 .live-tag{font-size:9.5px;line-height:1;color:var(--brand-deep);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:99px;padding:2px 5px;letter-spacing:.04em;font-weight:600;flex:none}
 .quote-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--ink-3)}
 .quote-bar .spacer{margin-left:auto}
@@ -461,6 +462,49 @@ a{color:var(--brand);text-decoration:none}
 
 /* ============ 设置 ============ */
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+
+/* ============ 贵金属 ============ */
+.metal-section{margin-bottom:22px}
+.metal-section:last-of-type{margin-bottom:6px}
+.metal-section-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 11px}
+.metal-section-title{font-size:13.5px;font-weight:660;letter-spacing:.01em;color:var(--ink);display:inline-flex;align-items:center;gap:7px}
+.metal-section-title::before{content:"";width:6px;height:6px;border-radius:50%;background:#b58a4e;flex:none}
+.metal-section.silver .metal-section-title::before{background:#9aa7b4}
+.metal-section-sub{font-size:10.5px;color:var(--ink-4);letter-spacing:.02em}
+.metal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.metal-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:18px 18px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.metal-card::after{
+  content:"";position:absolute;right:-34px;top:-34px;width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle,rgba(181,138,78,.12),transparent 70%);pointer-events:none;
+}
+.metal-top{display:flex;align-items:center;gap:8px}
+.metal-name{font-size:13px;font-weight:620;letter-spacing:-.005em}
+.metal-unit{margin-left:auto;font-size:10.5px;color:var(--ink-4);white-space:nowrap}
+.metal-price{font-size:30px;font-weight:660;letter-spacing:-.025em;margin:10px 0 2px;line-height:1.1}
+.metal-chg{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;min-height:18px}
+.metal-diff{font-weight:500;opacity:.85}
+.metal-foot{font-size:10.5px;color:var(--ink-4);margin-top:12px}
+@media (max-width:980px){ .metal-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:820px){
+  .metal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .metal-card{padding:13px 13px 11px;border-radius:14px}
+  .metal-price{font-size:21px;margin:7px 0 1px}
+  .metal-name{font-size:12px}
+  .metal-unit{display:none}
+  .metal-chg{font-size:11px;gap:7px}
+  .metal-foot{font-size:9.5px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metal-section{margin-bottom:16px}
+  .metal-section-head{margin-bottom:8px}
+  .metal-section-title{font-size:12.5px}
+  .metal-section-sub{display:none}
+}
+@media (max-width:380px){
+  .metal-grid{gap:8px}
+  .metal-price{font-size:19px}
+}
 .set-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
 .set-row:last-child{border-bottom:0}
 .set-row .sl{font-size:13px;font-weight:520}
@@ -474,9 +518,20 @@ a{color:var(--brand);text-decoration:none}
 
 .rate-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .rate-table th{font-size:10.5px;letter-spacing:.08em;color:var(--ink-4);text-align:left;font-weight:600;padding:0 8px 8px}
+.rate-table th:nth-child(2),.rate-table td:nth-child(2){width:124px}
 .rate-table td{padding:7px 8px;border-top:1px solid var(--line)}
+.fx-head{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.fx-head .eyebrow{flex:none}
+.fx-head .spacer{flex:1}
+.fx-state{display:inline-flex;align-items:center;gap:6px}
+.rate-table input[readonly]{background:var(--surface-3);color:var(--ink-2);cursor:default;border-color:transparent}
+.rate-table input[readonly]:focus{background:var(--surface-3);box-shadow:none;border-color:transparent}
 .rate-table td:first-child{font-weight:600}
-.rate-table input{width:104px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 9px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;background:var(--surface-2)}
+.rate-table input{width:108px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 9px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;background:var(--surface-2)}
+@media (max-width:820px){
+  .rate-table th:nth-child(2),.rate-table td:nth-child(2){width:100px}
+  .rate-table input{width:88px;padding:0 6px}
+}
 .rate-table input:focus{outline:none;border-color:var(--brand-line);background:#fff}
 .rate-table .code{font-size:10.5px;color:var(--ink-4);margin-left:5px;font-weight:500}
 
@@ -691,9 +746,9 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;min-height:64px;lin
         账户
         <span class="badge-count" id="navAcctCount">0</span>
       </button>
-      <button data-page="review">
-        <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
-        盘点
+      <button data-page="metals">
+        <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg>
+        贵金属
       </button>
       <button data-page="plans">
         <svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg>
@@ -743,7 +798,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;min-height:64px;lin
 <div class="tabbar" id="tabbar">
   <button data-page="overview" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>总览</span></button>
   <button data-page="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M7 15h4"/></svg><span>账户</span></button>
-  <button data-page="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span>盘点</span></button>
+  <button data-page="metals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg><span>贵金属</span></button>
   <button data-page="plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg><span>计划</span></button>
   <button data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.1a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>设置</span></button>
 </div>
@@ -761,7 +816,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;min-height:64px;lin
    ============================================================ */
 
 const STORE_KEY = 'personal_ledger_v1';
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.8.3';;
 
 const CURRENCIES = {
   CNY:{ name:'人民币', sym:'¥' },
@@ -771,12 +826,32 @@ const CURRENCIES = {
   JPY:{ name:'日元',   sym:'¥' },
   GBP:{ name:'英镑',   sym:'£' }
 };
+const FX_LIST = [
+  { cur:'USD', secid:'133.USDCNH', div:1,   d:4 },
+  { cur:'HKD', secid:'133.HKDCNH', div:1,   d:4 },
+  { cur:'EUR', secid:'133.EURCNH', div:1,   d:4 },
+  { cur:'JPY', secid:'133.JPYCNH', div:100, d:6 },
+  { cur:'GBP', secid:'133.GBPCNH', div:1,   d:4 }
+];
+const FX_REFRESH_MS = 1000;
+const FX_SAVE_MS = 30000;
+const PM_LIST = [
+  { id:'AUTD',   tag:'Au(T+D)',  name:'黄金T+D',  secid:'118.AUTD',   unit:'克',   d:2 },
+  { id:'AGTD',   tag:'Ag(T+D)',  name:'白银T+D',  secid:'118.AGTD',   unit:'千克', d:0 },
+  { id:'SHAU',   tag:'Au99.99',  name:'黄金9999', secid:'118.SHAU',   unit:'克',   d:2 },
+  { id:'AU9995', tag:'Au99.95',  name:'黄金9995', secid:'118.AU9995', unit:'克',   d:2 },
+  { id:'SHAG',   tag:'Ag99.9',   name:'上海银',   secid:'118.SHAG',   unit:'千克', d:0 },
+  { id:'PT9995', tag:'Pt99.95',  name:'铂金9995', secid:'118.PT9995', unit:'克',   d:2 },
+  { id:'AU100',  tag:'Au100g',   name:'金条100g', secid:'118.AU100',  unit:'克',   d:2 }
+];
+function pmMeta(id){ return PM_LIST.find(m=>m.id===id) || null; }
 
 const CATS = {
   asset:[
     { key:'cash',       name:'现金与活期', color:'#3f7f6c' },
     { key:'saving',     name:'存款与固收', color:'#79a596' },
     { key:'invest',     name:'投资',       color:'#bfa268' },
+    { key:'metal',       name:'贵金属',     color:'#b58a4e' },
     { key:'crypto',     name:'数字资产',   color:'#8b8fc4' },
     { key:'property',   name:'房产与车辆', color:'#8f9f93' },
     { key:'receivable', name:'应收与借出', color:'#c79a7b' },
@@ -796,6 +871,7 @@ const PAGE_META = {
   overview:{ t:'总览', s:'你的个人资产负债表' },
   accounts:{ t:'账户', s:'资产与负债明细' },
   review:{ t:'盘点', s:'定期更新余额，掌握真实净值' },
+  metals:{ t:'贵金属', s:'金银实时行情' },
   plans:{ t:'计划', s:'固定收支与自动记录' },
   settings:{ t:'设置', s:'货币、数据与隐私' }
 };
@@ -970,7 +1046,9 @@ const ui = {
   collapsed: {},
   openSnapshot: null,
   draft: null,
-  hide: false
+  hide: false,
+  metals: { items: [], at: 0, loading: false },
+  fx: { at: 0, loading: false, err: false, savedAt: 0 }
 };
 let chartPoints = [];
 let pendingConfirm = null;
@@ -1030,9 +1108,11 @@ function normalize(obj){
       updatedAt: num(rawQuote.updatedAt)
     } : null;
     const shares = Math.max(0, num(a.shares));
+    const metalId = pmMeta(String(a.metalId||'')) ? String(a.metalId) : '';
     let balance = num(a.balance);
     const qp = quotePrice(quote);
     if (symbol && shares > 0 && qp > 0) balance = round2(shares * qp);
+    if (metalId && shares > 0 && qp > 0) balance = round2(shares * qp);
     return {
       id: String(a.id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,48) || uid('a'),
       name: String(a.name||'未命名账户'),
@@ -1040,14 +1120,16 @@ function normalize(obj){
       category: CATS[type].some(c=>c.key===a.category) ? a.category : CATS[type][0].key,
       currency: symbol ? symbolCurrency(symbol) : (CURRENCIES[a.currency] ? a.currency : 'CNY'),
       balance,
-      note: String(a.note||''),
+      note: String(a.note||'').trim() === '长期持有，不做波段' ? '' : String(a.note||''),
       archived: !!a.archived,
       createdAt: a.createdAt || todayStr(),
       symbol,
       market: symbol ? market : '',
-      code: symbol ? codeOfSymbol(symbol) : '',
+      code: symbol ? codeOfSymbol(symbol) : (metalId ? (pmMeta(metalId).tag) : ''),
+      metalId,
       shares,
-      quote: symbol ? quote : null,
+      cost: Math.max(0, num(a.cost)),
+      quote: (symbol || metalId) ? quote : null,
       autoName: a.autoName !== false
     };
   });
@@ -1095,92 +1177,16 @@ function normalize(obj){
   return s;
 }
 
-/* ---------------- 示例数据 ---------------- */
+/* ---------------- 初始状态（空白） ---------------- */
 function seedState(){
   const rates = { CNY:1, USD:7.12, HKD:0.912, EUR:7.75, JPY:0.0475, GBP:9.05 };
-  const base = [
-    { name:'招商银行活期', type:'asset', category:'cash', currency:'CNY', balance:38600, note:'日常收支主账户' },
-    { name:'支付宝余额', type:'asset', category:'cash', currency:'CNY', balance:6420, note:'' },
-    { name:'微信零钱', type:'asset', category:'cash', currency:'CNY', balance:2180, note:'' },
-    { name:'三年期定期存款', type:'asset', category:'saving', currency:'CNY', balance:120000, note:'2027-08 到期，年化 2.6%' },
-    { name:'储蓄国债', type:'asset', category:'saving', currency:'CNY', balance:50000, note:'五年期，每年付息' },
-    { name:'沪深300指数基金', type:'asset', category:'invest', currency:'CNY', balance:86400, note:'定投中，每月 2000', symbol:'sh510300', market:'sh', code:'510300', shares:21176 },
-    { name:'纳斯达克 100 ETF', type:'asset', category:'invest', currency:'USD', balance:5600, note:'长期持有，不做波段', symbol:'usQQQ', market:'us', code:'QQQ', shares:8.56 },
-    { name:'数字资产', type:'asset', category:'crypto', currency:'CNY', balance:42000, note:'约 0.06 BTC，冷钱包' },
-    { name:'自住房', type:'asset', category:'property', currency:'CNY', balance:1850000, note:'按周边成交价保守估计' },
-    { name:'代步车', type:'asset', category:'property', currency:'CNY', balance:118000, note:'2023 款，二手估值' },
-    { name:'借给同事', type:'asset', category:'receivable', currency:'CNY', balance:5000, note:'约定年底归还' },
-    { name:'招商银行信用卡', type:'liability', category:'credit', currency:'CNY', balance:8650, note:'每月 20 日还款' },
-    { name:'住房按揭贷款', type:'liability', category:'mortgage', currency:'CNY', balance:620000, note:'剩余 18 年，LPR 浮动' },
-    { name:'车贷', type:'liability', category:'carloan', currency:'CNY', balance:36000, note:'还剩 9 期' }
-  ];
-  const accounts = base.map((a,i)=>({
-    id: 'a' + (i+1),
-    name: a.name, type: a.type, category: a.category,
-    currency: a.currency, balance: a.balance, note: a.note,
-    archived: false, createdAt: todayStr(),
-    symbol: a.symbol || '', market: a.market || '', code: a.code || '',
-    shares: a.shares || 0, quote: null, autoName: true
-  }));
-
-  const notes = ['','年终奖结余转入','春节前后开销较大','基金定投与补仓','市场回调，持仓缩水','季度奖金入账','提前还了一部分车贷','年中盘点',''];
-
-  const snapshots = [];
-  const count = 9;
-  const today = new Date();
-  for (let i = count-1; i >= 0; i--){
-    const t = (count-1-i)/(count-1);
-    const d = new Date(today.getFullYear(), today.getMonth()-i, i===0 ? today.getDate() : 5);
-    const items = accounts.map((a, idx)=>{
-      let balance = a.balance;
-      if (i > 0){
-        let start = 1;
-        if (a.type === 'asset'){
-          if (a.category === 'cash') start = 0.72;
-          else if (a.category === 'saving') start = 0.86;
-          else if (a.category === 'invest') start = 0.70;
-          else if (a.category === 'crypto') start = 0.50;
-          else if (a.category === 'property') start = 0.96;
-          else start = 1;
-        } else {
-          if (a.category === 'mortgage') start = 1.075;
-          else if (a.category === 'carloan') start = 1.18;
-          else if (a.category === 'credit') start = 0.82;
-          else start = 1;
-        }
-        const f = start + (1-start)*t;
-        const wob = 1 + 0.022*Math.sin((i+1)*1.7 + idx*1.31);
-        balance = round2(a.balance * f * wob);
-      }
-      return {
-        accountId: a.id, name: a.name, type: a.type, category: a.category,
-        balance, currency: a.currency, rate: rates[a.currency] || 1,
-        amountCNY: round2(balance * (rates[a.currency] || 1))
-      };
-    });
-    const totalAsset = round2(items.filter(x=>x.type==='asset').reduce((s,x)=>s+x.amountCNY,0));
-    const totalLiab = round2(items.filter(x=>x.type==='liability').reduce((s,x)=>s+x.amountCNY,0));
-    snapshots.push({
-      id: 's' + (count-i),
-      date: todayStr(d),
-      note: notes[count-1-i] || '',
-      items, totalAsset, totalLiab,
-      net: round2(totalAsset - totalLiab)
-    });
-  }
-
   return normalize({
     version: 1,
     settings: { currency:'CNY', rates, hide:false, autoQuote:true },
     quotesUpdatedAt: 0,
-    accounts,
-    snapshots,
-    plans: [
-      { id:'p1', name:'每月工资', type:'income', amount:22000, currency:'CNY', accountId:'a1', cycle:'monthly', nextDate:nextDateFrom(10), note:'税后到账', active:true },
-      { id:'p2', name:'房租', type:'expense', amount:4200, currency:'CNY', accountId:'a1', cycle:'monthly', nextDate:nextDateFrom(5), note:'每月 5 日', active:true },
-      { id:'p3', name:'房贷月供', type:'expense', amount:4380, currency:'CNY', accountId:'a1', cycle:'monthly', nextDate:nextDateFrom(20), note:'等额本息', active:true },
-      { id:'p4', name:'iCloud 订阅', type:'expense', amount:21, currency:'CNY', accountId:'a1', cycle:'yearly', nextDate:'2027-03-18', note:'2TB 方案', active:true }
-    ],
+    accounts: [],
+    snapshots: [],
+    plans: [],
     entries: [],
     createdAt: todayStr()
   });
@@ -1195,7 +1201,13 @@ function nextDateFrom(day){
 
 /* ---------------- 实时行情服务 ---------------- */
 function linkedQuoteAccounts(){
+  return state ? state.accounts.filter(a=>!a.archived && (a.symbol || a.metalId)) : [];
+}
+function stockQuoteAccounts(){
   return state ? state.accounts.filter(a=>!a.archived && a.symbol) : [];
+}
+function metalAccounts(){
+  return state ? state.accounts.filter(a=>!a.archived && a.metalId) : [];
 }
 
 function parseQuote(sym, raw){
@@ -1263,45 +1275,6 @@ function parseEastmoneyItem(symbol, item){
   };
 }
 
-async function fetchEastmoneyQuotes(symbols){
-  const out = {};
-  if (!symbols || !symbols.length) return out;
-  const secids = [];
-  symbols.forEach(sym=>{
-    secidCandidates(sym).forEach(secid=>{
-      if (!secids.includes(secid)) secids.push(secid);
-    });
-  });
-  if (!secids.length) return out;
-  const url = EM_QUOTE_ENDPOINT + '?secids=' + secids.join(',')
-    + '&fields=f2,f3,f4,f12,f13,f14,f15,f16,f18,f124&fltt=2&invt=2&_=' + Date.now();
-  let text = '';
-  try {
-    const res = await fetch(url, { cache:'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    text = await res.text();
-    if (!text || text.indexOf('diff') < 0) throw new Error('empty');
-  } catch(e){
-    text = await emJsonpText(url);
-  }
-  let items = [];
-  try {
-    const start = text.indexOf('{');
-    const json = JSON.parse(text.slice(start));
-    items = (json && json.data && json.data.diff) || [];
-  } catch(e){ items = []; }
-  if (!Array.isArray(items) || !items.length) return out;
-  symbols.forEach(sym=>{
-    const want = codeOfSymbol(sym).toUpperCase();
-    const hit = items.find(it=> String(it.f12 || '').toUpperCase() === want);
-    if (hit){
-      const q = parseEastmoneyItem(sym, hit);
-      if (q) out[sym] = q;
-    }
-  });
-  return out;
-}
-
 function emJsonpText(url){
   return new Promise(resolve=>{
     const cb = 'emq2_' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36);
@@ -1320,6 +1293,30 @@ function emJsonpText(url){
     s.onerror = ()=> finish('');
     document.head.appendChild(s);
     setTimeout(()=>finish(''), 6000);
+  });
+}
+
+function jsonpQuotes(symbols){
+  return new Promise(resolve=>{
+    const s = document.createElement('script');
+    s.charset = 'gbk';
+    s.src = QUOTE_ENDPOINT + symbols.join(',') + '&_=' + Date.now();
+    let done = false;
+    const finish = ()=>{
+      if (done) return;
+      done = true;
+      const out = {};
+      symbols.forEach(sym=>{
+        const v = window['v_' + sym];
+        if (typeof v === 'string') out[sym] = v;
+      });
+      try { s.remove(); } catch(e){}
+      resolve(out);
+    };
+    s.onload = ()=> setTimeout(finish, 20);
+    s.onerror = finish;
+    document.head.appendChild(s);
+    setTimeout(finish, 6000);
   });
 }
 
@@ -1363,30 +1360,6 @@ async function fetchQuotes(symbols){
   return out;
 }
 
-function jsonpQuotes(symbols){
-  return new Promise(resolve=>{
-    const s = document.createElement('script');
-    s.charset = 'gbk';
-    s.src = QUOTE_ENDPOINT + symbols.join(',') + '&_=' + Date.now();
-    let done = false;
-    const finish = ()=>{
-      if (done) return;
-      done = true;
-      const out = {};
-      symbols.forEach(sym=>{
-        const v = window['v_' + sym];
-        if (typeof v === 'string') out[sym] = v;
-      });
-      try { s.remove(); } catch(e){}
-      resolve(out);
-    };
-    s.onload = ()=> setTimeout(finish, 20);
-    s.onerror = finish;
-    document.head.appendChild(s);
-    setTimeout(finish, 6000);
-  });
-}
-
 function hasActiveInput(){
   const ae = document.activeElement;
   return !!ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && !!ae.closest('#view');
@@ -1402,32 +1375,120 @@ function setQuoteLoading(on){
   });
 }
 
+async function fetchEastmoneyQuotes(symbols){
+  const out = {};
+  if (!symbols || !symbols.length) return out;
+  const secids = [];
+  symbols.forEach(sym=>{
+    secidCandidates(sym).forEach(secid=>{
+      if (!secids.includes(secid)) secids.push(secid);
+    });
+  });
+  if (!secids.length) return out;
+  const url = EM_QUOTE_ENDPOINT + '?secids=' + secids.join(',')
+    + '&fields=f2,f3,f4,f12,f13,f14,f15,f16,f18,f124&fltt=2&invt=2&_=' + Date.now();
+  let text = '';
+  try {
+    const res = await fetch(url, { cache:'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    text = await res.text();
+    if (!text || text.indexOf('diff') < 0) throw new Error('empty');
+  } catch(e){
+    text = await emJsonpText(url);
+  }
+  let items = [];
+  try {
+    const j = JSON.parse(text.slice(text.indexOf('{')));
+    items = (j && j.data && j.data.diff) || [];
+  } catch(e){ items = []; }
+  symbols.forEach(sym=>{
+    const want = codeOfSymbol(sym).toUpperCase();
+    const hit = items.find(it=> String(it.f12 || '').toUpperCase() === want);
+    if (hit){
+      const q = parseEastmoneyItem(sym, hit);
+      if (q) out[sym] = q;
+    }
+  });
+  return out;
+}
+
+async function fetchPMQuotesData(pmList){
+  const ids = [...new Set(pmList.map(a=>a.metalId))];
+  const metas = PM_LIST.filter(m=>ids.includes(m.id));
+  const out = {};
+  if (!metas.length) return out;
+  const url = EM_QUOTE_ENDPOINT + '?secids=' + metas.map(m=>m.secid).join(',')
+    + '&fields=f2,f3,f4,f12,f13,f14,f18,f124&fltt=2&invt=2&_=' + Date.now();
+  let text = '';
+  try {
+    const res = await fetch(url, { cache:'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    text = await res.text();
+    if (!text || text.indexOf('diff') < 0) throw new Error('empty');
+  } catch(e){
+    text = await emJsonpText(url);
+  }
+  let items = [];
+  try {
+    const j = JSON.parse(text.slice(text.indexOf('{')));
+    items = (j && j.data && j.data.diff) || [];
+  } catch(e){ items = []; }
+  metas.forEach(m=>{
+    const hit = items.find(it => (String(it.f13) + '.' + String(it.f12)).toLowerCase() === m.secid.toLowerCase());
+    if (hit){
+      out[m.id] = {
+        name: m.name, code: m.tag,
+        price: num(hit.f2), prevClose: num(hit.f18),
+        change: num(hit.f4), changePct: num(hit.f3),
+        high: num(hit.f15 || 0), low: num(hit.f16 || 0),
+        currency: 'CNY', marketTime: emTimeLabel(hit.f124), updatedAt: Date.now()
+      };
+    }
+  });
+  return out;
+}
+
 async function refreshQuotes(opts){
   const silent = !!(opts && opts.silent);
-  const list = linkedQuoteAccounts();
-  if (!list.length){
-    if (!silent) toast('还没有关联行情的投资账户', true);
+  const stockList = stockQuoteAccounts();
+  const pmList = metalAccounts();
+  if (!stockList.length && !pmList.length){
+    if (!silent) toast('还没有关联行情的账户', true);
     return 0;
   }
   if (quoteFetching) return 0;
   quoteFetching = true;
-  setQuoteLoading(true);
+  if (!silent) setQuoteLoading(true);
   let updated = 0;
   try {
-    const raw = await fetchQuotes(list.map(a=>a.symbol));
-    list.forEach(a=>{
-      const q = raw[a.symbol];
-      if (!q) return;
-      a.quote = q;
-      const mkt = marketOfSymbol(a.symbol);
-      a.market = mkt;
-      a.code = codeOfSymbol(a.symbol);
-      const mc = mkt ? marketMeta(mkt).currency : '';
-      if (mc) a.currency = mc;
-      const p = quotePrice(q);
-      if (a.shares > 0 && p > 0) a.balance = round2(a.shares * p);
-      updated++;
-    });
+    if (stockList.length){
+      const raw = await fetchQuotes(stockList.map(a=>a.symbol));
+      stockList.forEach(a=>{
+        const q = raw[a.symbol];
+        if (!q) return;
+        a.quote = q;
+        const mkt = marketOfSymbol(a.symbol);
+        a.market = mkt;
+        a.code = codeOfSymbol(a.symbol);
+        const mc = mkt ? marketMeta(mkt).currency : '';
+        if (mc) a.currency = mc;
+        const p = quotePrice(q);
+        if (a.shares > 0 && p > 0) a.balance = round2(a.shares * p);
+        updated++;
+      });
+    }
+    if (pmList.length){
+      const raw = await fetchPMQuotesData(pmList);
+      pmList.forEach(a=>{
+        const q = raw[a.metalId];
+        if (!q) return;
+        a.quote = q;
+        a.currency = 'CNY';
+        a.code = q.code;
+        if (a.shares > 0 && q.price > 0) a.balance = round2(a.shares * q.price);
+        updated++;
+      });
+    }
     if (updated){
       state.quotesUpdatedAt = Date.now();
       save();
@@ -1443,7 +1504,7 @@ async function refreshQuotes(opts){
     return 0;
   } finally {
     quoteFetching = false;
-    setQuoteLoading(false);
+    if (!silent) setQuoteLoading(false);
   }
 }
 
@@ -1867,6 +1928,256 @@ async function copySyncCode(){
   toast(ok ? '配置码已复制，去新设备粘贴' : '复制失败，请手动记录 Gist ID', !ok);
 }
 
+/* ---------------- 贵金属行情 ---------------- */
+const METALS_LIVE_MS = 1000;
+const METALS = [
+  { id:'GC00Y', name:'COMEX黄金', secid:'101.GC00Y', unit:'美元/盎司', cur:'USD', d:2, group:'gold' },
+  { id:'XAU',   name:'伦敦金',    secid:'122.XAU',   unit:'美元/盎司', cur:'USD', d:2, group:'gold' },
+  { id:'SHAU',  name:'黄金9999',  secid:'118.SHAU',  unit:'元/克',     cur:'CNY', d:2, group:'gold' },
+  { id:'SI00Y', name:'COMEX白银', secid:'101.SI00Y', unit:'美元/盎司', cur:'USD', d:3, group:'silver' },
+  { id:'XAG',   name:'伦敦银',    secid:'122.XAG',   unit:'美元/盎司', cur:'USD', d:3, group:'silver' },
+  { id:'agm',   name:'沪银主连',  secid:'113.agm',   unit:'元/千克',   cur:'CNY', d:0, group:'silver' }
+];
+const METAL_GROUPS = [
+  { key:'gold',   label:'黄金', sub:'国际金价 · 国内金价' },
+  { key:'silver', label:'白银', sub:'国际银价 · 国内银价' }
+];
+
+const METAL_TX_FALLBACK = { GC00Y:'hf_GC', SI00Y:'hf_SI' };
+
+async function fetchTencentForeignQuotes(txSymbols){
+  const raw = await jsonpQuotes(txSymbols);
+  const out = {};
+  txSymbols.forEach(sym=>{
+    const v = raw[sym];
+    if (!v) return;
+    const p = v.split(',');
+    if (p.length < 13) return;
+    const price = num(p[0]);
+    const prev = num(p[7]);
+    if (!(price > 0)) return;
+    out[sym] = {
+      price, prev,
+      pct: num(p[1]),
+      change: round2(price - prev),
+      time: (p[12] || '') + ' ' + (p[6] || '')
+    };
+  });
+  return out;
+}
+
+async function fetchMetalQuotes(){
+  const url = EM_QUOTE_ENDPOINT + '?secids=' + METALS.map(m=>m.secid).join(',')
+    + '&fields=f2,f3,f4,f12,f13,f14,f18,f124&fltt=2&invt=2&_=' + Date.now();
+  let text = '';
+  try {
+    const res = await fetch(url, { cache:'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    text = await res.text();
+    if (!text || text.indexOf('diff') < 0) throw new Error('empty');
+  } catch(e){
+    text = await emJsonpText(url);
+  }
+  let items = [];
+  try {
+    const j = JSON.parse(text.slice(text.indexOf('{')));
+    items = (j && j.data && j.data.diff) || [];
+  } catch(e){ items = []; }
+  const out = [];
+  METALS.forEach(meta=>{
+    const key = meta.secid.toLowerCase();
+    const hit = items.find(it=> (String(it.f13) + '.' + String(it.f12)).toLowerCase() === key);
+    if (hit){
+      out.push({
+        id: meta.id, name: meta.name, unit: meta.unit, cur: meta.cur, d: meta.d, group: meta.group,
+        price: num(hit.f2), pct: num(hit.f3), change: num(hit.f4), prev: num(hit.f18),
+        time: emTimeLabel(hit.f124)
+      });
+    }
+  });
+  if (!out.length){
+    /* 东财被限流时：用腾讯备用源（COMEX 黄金 / 白银） */
+    try {
+      const txSyms = Object.values(METAL_TX_FALLBACK);
+      const tx = await fetchTencentForeignQuotes(txSyms);
+      txSyms.forEach(sym=>{
+        const meta = METALS.find(m=> METAL_TX_FALLBACK[m.id] === sym);
+        const q = tx[sym];
+        if (meta && q){
+          out.push({
+            id: meta.id, name: meta.name, unit: meta.unit, cur: meta.cur, d: meta.d, group: meta.group,
+            price: q.price, pct: q.pct, change: q.change, prev: q.prev,
+            time: q.time
+          });
+        }
+      });
+    } catch(e){}
+  }
+  return out;
+}
+
+function metalCardHtml(meta){
+  const q = ui.metals.items.find(x=>x.id === meta.id);
+  const pct = q ? q.pct : 0;
+  const chg = q ? q.change : 0;
+  const cls = pct > 0 ? 'q-up' : pct < 0 ? 'q-down' : 'q-flat';
+  const priceStr = q ? fmt(q.price, meta.d) : '—';
+  const pctStr = q ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : '—';
+  const chgStr = q ? `${chg > 0 ? '+' : ''}${fmt(chg, Math.abs(chg) >= 100 ? 0 : (meta.d >= 3 ? 3 : 2))}` : '';
+  return `<div class="metal-card" data-metal="${meta.id}">
+      <div class="metal-top"><span class="metal-name">${esc(meta.name)}</span><span class="metal-unit">${esc(meta.unit)}</span></div>
+      <div class="metal-price num">${priceStr}</div>
+      <div class="metal-chg"><span class="${cls}">${pctStr}</span>${chgStr ? `<span class="${cls} metal-diff">${chgStr}</span>` : ''}</div>
+      <div class="metal-foot">${q && q.time ? esc(q.time) : '等待行情'}</div>
+    </div>`;
+}
+
+function metalsGridsHtml(){
+  return METAL_GROUPS.map(g=>{
+    const list = METALS.filter(m=>m.group === g.key);
+    return `<section class="metal-section ${g.key}">
+      <div class="metal-section-head"><div class="metal-section-title">${g.label}</div><div class="metal-section-sub">${g.sub}</div></div>
+      <div class="metal-grid">${list.map(metalCardHtml).join('')}</div>
+    </section>`;
+  }).join('');
+}
+
+function metalsStatusHtml(){
+  const at = ui.metals.at ? formatUpdatedAt(ui.metals.at) : '';
+  return `<i class="live-dot"></i><span>${at ? '实时 · ' + esc(at) : '连接中…'}</span>`;
+}
+
+function updateMetalsView(){
+  const root = $('#metalsRoot');
+  if (root) root.innerHTML = metalsGridsHtml();
+  const atEl = $('#metalsAt');
+  if (atEl) atEl.innerHTML = metalsStatusHtml();
+}
+
+async function refreshMetals(opts){
+  const silent = !!(opts && opts.silent);
+  if (ui.metals.loading) return;
+  ui.metals.loading = true;
+  const btn = document.querySelector('[data-act="metals-refresh"]');
+  if (btn && !silent){ btn.classList.add('spinning'); btn.disabled = true; }
+  try {
+    const items = await fetchMetalQuotes();
+    if (items.length){
+      ui.metals.items = items;
+      ui.metals.at = Date.now();
+      if (ui.page === 'metals') updateMetalsView();
+    }
+    if (!silent) toast(items.length ? '贵金属行情已更新' : '未获取到行情，请稍后重试', !items.length);
+  } catch(e){
+    if (!silent) toast('行情获取失败，请检查网络', true);
+  } finally {
+    ui.metals.loading = false;
+    if (btn && !silent){ btn.classList.remove('spinning'); btn.disabled = false; }
+  }
+}
+
+function renderMetals(){
+  if (Date.now() - ui.metals.at > METALS_LIVE_MS) setTimeout(()=> refreshMetals({ silent:true }), 0);
+  return `
+  <section class="card tight">
+    <div class="toolbar">
+      <div>
+        <div class="card-title">贵金属行情</div>
+        <div class="card-sub">黄金 · 白银 · 国际与国内实时报价</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="tiny muted" id="metalsAt" style="display:inline-flex;align-items:center;gap:6px">${metalsStatusHtml()}</span>
+      <button class="btn ghost sm" data-act="metals-refresh">${icon('refresh')}刷新</button>
+    </div>
+  </section>
+  <div id="metalsRoot">${metalsGridsHtml()}</div>
+  <p class="hint" style="max-width:720px">黄金：COMEX 黄金、伦敦金、黄金9999；白银：COMEX 白银、伦敦银、沪银主连。行情来自东方财富，页面可见时约每 1 秒自动刷新，仅供参考，不构成交易依据。</p>`;
+}
+
+/* ---------------- 实时汇率 ---------------- */
+async function fetchFxRates(){
+  const url = EM_QUOTE_ENDPOINT + '?secids=' + FX_LIST.map(f=>f.secid).join(',')
+    + '&fields=f2,f12,f13,f14&fltt=2&invt=2&_=' + Date.now();
+  let text = '';
+  try {
+    const res = await fetch(url, { cache:'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    text = await res.text();
+    if (!text || text.indexOf('diff') < 0) throw new Error('empty');
+  } catch(e){
+    text = await emJsonpText(url);
+  }
+  const out = {};
+  try {
+    const j = JSON.parse(text.slice(text.indexOf('{')));
+    const items = (j && j.data && j.data.diff) || [];
+    FX_LIST.forEach(f=>{
+      const hit = items.find(it => (String(it.f13) + '.' + String(it.f12)).toLowerCase() === f.secid.toLowerCase());
+      if (hit && num(hit.f2) > 0) out[f.cur] = num(hit.f2) / f.div;
+    });
+  } catch(e){}
+  if (!Object.keys(out).length){
+    /* 东财被限流时：用免费汇率接口备用源 */
+    try {
+      const res2 = await fetch('https://open.er-api.com/v6/latest/USD', { cache:'no-store' });
+      const j2 = await res2.json();
+      const cny = num(j2 && j2.rates && j2.rates.CNY);
+      if (cny > 0){
+        FX_LIST.forEach(f=>{
+          const x = num(j2.rates[f.cur]);
+          if (x > 0) out[f.cur] = cny / x;
+        });
+      }
+    } catch(e){}
+  }
+  return out;
+}
+
+function fxStatusHtml(){
+  if (ui.fx.err) return '<i class="live-dot warn"></i><span>更新失败，稍后重试</span>';
+  if (ui.fx.loading && !ui.fx.at) return '<i class="live-dot"></i><span>获取中…</span>';
+  if (!ui.fx.at) return '<i class="live-dot"></i><span>等待实时汇率</span>';
+  return `<i class="live-dot"></i><span>实时 · ${esc(formatUpdatedAt(ui.fx.at))}</span>`;
+}
+
+function updateFxView(){
+  FX_LIST.forEach(f=>{
+    const el = document.querySelector(`[data-rate="${f.cur}"]`);
+    if (el && document.activeElement !== el) el.value = state.settings.rates[f.cur];
+  });
+  const st = document.querySelector('#fxStatus');
+  if (st) st.innerHTML = fxStatusHtml();
+}
+
+async function refreshFx(opts){
+  const silent = !!(opts && opts.silent);
+  if (ui.fx.loading) return;
+  ui.fx.loading = true;
+  try {
+    const got = await fetchFxRates();
+    const keys = Object.keys(got);
+    if (!keys.length){ ui.fx.err = true; ui.fx.at = Date.now() - FX_REFRESH_MS + 15000; if (!silent) toast('汇率获取失败，请检查网络', true); return; }
+    ui.fx.err = false;
+    let changed = false;
+    keys.forEach(c=>{
+      const meta = FX_LIST.find(f=>f.cur === c);
+      const p = Math.pow(10, meta.d);
+      const v = Math.round(got[c] * p) / p;
+      if (Math.abs(num(state.settings.rates[c]) - v) > 1 / p / 2){ state.settings.rates[c] = v; changed = true; }
+    });
+    ui.fx.at = Date.now();
+    if (changed && Date.now() - ui.fx.savedAt >= FX_SAVE_MS){ save(); ui.fx.savedAt = Date.now(); }
+    if (ui.page === 'settings') updateFxView();
+    if (!silent) toast(changed ? '汇率已按实时行情更新' : '汇率已是实时最新');
+  } catch(e){
+    ui.fx.err = true;
+    ui.fx.at = Date.now() - FX_REFRESH_MS + 15000;
+    if (!silent) toast('汇率获取失败，请检查网络', true);
+  } finally {
+    ui.fx.loading = false;
+  }
+}
+
 /* ---------------- 统计 ---------------- */
 function liveAccounts(){
   return state.accounts.filter(a=>!a.archived);
@@ -1926,6 +2237,7 @@ function render(){
   if (ui.page === 'overview') html = renderOverview();
   else if (ui.page === 'accounts') html = renderAccounts();
   else if (ui.page === 'review') html = renderReview();
+  else if (ui.page === 'metals') html = renderMetals();
   else if (ui.page === 'plans') html = renderPlans();
   else html = renderSettings();
   view.innerHTML = html;
@@ -2375,26 +2687,29 @@ function acctRow(a, sideTotal, isArchived){
   const cny = toCNY(a.balance, a.currency);
   const color = catColor(a.type, a.category);
   const share = sideTotal ? pct(cny, sideTotal) : 0;
-  const q = a.symbol ? a.quote : null;
+  const q = (a.symbol || a.metalId) ? a.quote : null;
+  const pm = a.metalId ? pmMeta(a.metalId) : null;
   let subHtml = '';
   if (q){
     const p = quotePrice(q);
     const cp = num(q.changePct);
     const cls = cp > 0 ? 'q-up' : cp < 0 ? 'q-down' : 'q-flat';
     subHtml = `<span class="q-price">${p > 0 ? moneyPrice(p, a.currency) : '—'}</span> <span class="${cls}">${cp > 0 ? '+' : ''}${cp.toFixed(2)}%</span>`;
-    if (a.shares > 0) subHtml += ` <span class="sep">·</span> ${fmt(a.shares, a.shares % 1 ? 2 : 0)} 股`;
+    if (a.shares > 0) subHtml += ` <span class="sep">·</span> ${fmt(a.shares, a.shares % 1 ? 2 : 0)} ${pm ? pm.unit : '股'}`;
+    if (a.cost > 0) subHtml += ` <span class="sep">·</span> 成本 ${moneyPrice(a.cost, a.currency)}`;
     if (a.note) subHtml += ` <span class="sep">·</span> ${esc(a.note)}`;
   } else {
     const subParts = [];
-    if (a.symbol) subParts.push('行情待更新');
+    if (a.symbol || a.metalId) subParts.push('行情待更新');
     else if (a.type === 'asset' && a.category === 'invest') subParts.push('手动估值');
+    if (a.cost > 0) subParts.push(`成本 ${moneyPrice(a.cost, a.currency)}`);
     if (a.note) subParts.push(a.note);
     if (a.currency !== 'CNY') subParts.push(`≈ ${moneyDisp(cny)}`);
     if (!subParts.length) subParts.push(catName(a.type, a.category));
     subHtml = esc(subParts.join(' · '));
   }
-  const codeTag = a.symbol ? ` <span class="code-tag">${esc(a.code || codeOfSymbol(a.symbol))}</span>` : '';
-  const marketLabel = a.symbol ? marketMeta(a.market).label : a.currency;
+  const codeTag = (a.symbol || (a.metalId && a.code)) ? ` <span class="code-tag">${esc(a.code || codeOfSymbol(a.symbol))}</span>` : '';
+  const marketLabel = a.symbol ? marketMeta(a.market).label : (a.metalId ? '上金所' : a.currency);
   const subTitle = q && q.marketTime ? '行情时间 ' + formatQuoteTime(q.marketTime) : '';
   const searchKey = (a.name + ' ' + (a.code||'') + ' ' + a.note + ' ' + catName(a.type,a.category)).toLowerCase();
 
@@ -2978,7 +3293,7 @@ function renderSettings(){
   const rateRows = Object.keys(CURRENCIES).filter(c=>c!=='CNY').map(c=>`
     <tr>
       <td>${CURRENCIES[c].name}<span class="code">${c}</span></td>
-      <td><input data-rate="${c}" inputmode="decimal" value="${rates[c]}" aria-label="${CURRENCIES[c].name}汇率"></td>
+      <td><input data-rate="${c}" value="${rates[c]}" readonly tabindex="-1" aria-label="${CURRENCIES[c].name}实时汇率"></td>
       <td class="tiny muted">1 ${c} 折合人民币</td>
     </tr>`).join('');
 
@@ -3004,7 +3319,7 @@ function renderSettings(){
         <div class="sc"><button class="switch ${listening?'on':''}" data-act="hide-toggle" aria-label="隐藏金额"></button></div>
       </div>
       <div class="set-row">
-        <div><div class="sl">实时行情自动刷新</div><div class="sd">每分钟更新已关联的股票 / ETF 价格</div></div>
+        <div><div class="sl">实时行情自动刷新</div><div class="sd">每分钟更新已关联的股票 / ETF / 贵金属价格</div></div>
         <div class="sc"><button class="switch ${state.settings.autoQuote?'on':''}" data-act="auto-quote-toggle" aria-label="自动刷新行情"></button></div>
       </div>
       <div class="set-row">
@@ -3012,12 +3327,17 @@ function renderSettings(){
         <div class="sc"><button class="btn ghost sm" data-act="refresh-quotes">${icon('refresh')}刷新</button></div>
       </div>
       <div class="divider"></div>
-      <div class="eyebrow" style="margin-bottom:8px">汇率</div>
+      <div class="fx-head">
+        <div class="eyebrow">汇率</div>
+        <span class="tiny muted fx-state" id="fxStatus">${fxStatusHtml()}</span>
+        <div class="spacer"></div>
+        <button class="btn ghost sm" data-act="fx-refresh">${icon('refresh')}刷新</button>
+      </div>
       <table class="rate-table">
-        <thead><tr><th>货币</th><th>参考汇率</th><th>折算说明</th></tr></thead>
+        <thead><tr><th>货币</th><th>实时汇率</th><th>折算说明</th></tr></thead>
         <tbody>${rateRows}</tbody>
       </table>
-      <p class="hint" style="margin:10px 0 0">手动维护即可。修改后，所有跨币种账户会按新汇率折算。</p>
+      <p class="hint" style="margin:10px 0 0">汇率来自东方财富离岸人民币实时报价，页面可见时约每 1 秒自动刷新。所有跨币种账户会按实时汇率折算。</p>
     </section>
 
     <section class="card">
@@ -3239,6 +3559,7 @@ function openAccountModal(id, presetType){
   };
   const editingType = a.type;
   const linked = !!(a.category === 'invest' && a.symbol);
+  const isMetalAcct = !!(a.category === 'metal' && a.metalId);
 
   acctCtx = {
     id: editing ? editing.id : '',
@@ -3251,7 +3572,10 @@ function openAccountModal(id, presetType){
     quote: linked ? a.quote : null,
     results: [],
     quoteLoading: !!(linked && !a.quote),
-    showName: !linked && a.category === 'invest' && !!a.name && a.name !== '投资账户'
+    showName: !linked && a.category === 'invest' && !!a.name && a.name !== '投资账户',
+    metalId: isMetalAcct ? a.metalId : '',
+    pmQuote: isMetalAcct ? a.quote : null,
+    pmLoading: false
   };
 
   openModal(`
@@ -3295,14 +3619,28 @@ function openAccountModal(id, presetType){
         <div class="stock-picked" id="stockPicked" style="display:none"></div>
       </div>
 
+      <div class="field" id="pmBlock" style="display:none">
+        <label for="fMetal">贵金属品种 <span class="opt">绑定后自动更新价格</span></label>
+        <select id="fMetal" class="input">
+          ${PM_LIST.map(m=>`<option value="${m.id}" ${m.id===a.metalId?'selected':''}>${m.name}（${m.tag} · 人民币/${m.unit}）</option>`).join('')}
+        </select>
+        <div class="tiny muted" id="pmQuoteHint" style="margin-top:6px"></div>
+      </div>
+
       <div class="field" id="sharesField" style="display:none">
-        <label for="fShares">持仓数量 <span class="opt">股 / 份</span></label>
+        <label for="fShares" id="fSharesLabel">持仓数量 <span class="opt">股 / 份</span></label>
         <input id="fShares" class="input" inputmode="decimal" value="${a.shares || ''}" placeholder="如 100">
+      </div>
+
+      <div class="field" id="costField" style="display:none">
+        <label for="fCost" id="fCostLabel">持仓成本 <span class="opt">每股 / 每份</span></label>
+        <div class="amt-wrap"><span class="sym" id="fCostSym">${curSym(a.currency)}</span><input id="fCost" class="input" inputmode="decimal" value="${a.cost ? a.cost : ''}" placeholder="如 3.92"></div>
+        <div class="tiny muted" id="fCostHint" style="margin-top:5px"></div>
       </div>
 
       <div class="field" id="nameField">
         <label for="fName" id="fNameLabel">账户名称</label>
-        <input id="fName" class="input" maxlength="24" value="${esc(a.name)}" placeholder="如：招商银行活期">
+        <input id="fName" class="input" maxlength="24" value="${esc(a.name)}" placeholder="给账户起个名字，如：工资卡">
       </div>
 
       <div class="field">
@@ -3311,9 +3649,9 @@ function openAccountModal(id, presetType){
         <div class="tiny muted" id="fAmtHint" style="margin-top:5px"></div>
       </div>
 
-      <div class="field">
+      <div class="field" id="noteField">
         <label for="fNote">备注 <span class="opt">可选</span></label>
-        <input id="fNote" class="input" maxlength="50" value="${esc(a.note||'')}" placeholder="持仓成本、到期日、还款日等">
+        <input id="fNote" class="input" maxlength="50" value="${esc(a.note||'')}" placeholder="到期日、还款日等">
       </div>
       ${editing?`<div class="set-row" style="border-bottom:0;padding-top:2px">
         <div><div class="sl">归档账户</div><div class="sd">不再参与净值统计，历史快照保留</div></div>
@@ -3347,12 +3685,18 @@ function openAccountModal(id, presetType){
   $('#fCat').addEventListener('change', ()=>{
     const cat = $('#fCat').value;
     if (acctCtx && cat === 'invest' && !acctCtx.stock && $('#fName').value.trim()) acctCtx.showName = true;
+    if (cat === 'metal' && acctCtx && !acctCtx.metalId) pickMetal();
     updateInvestUI();
   });
+  const pmSel = $('#fMetal');
+  if (pmSel) pmSel.addEventListener('change', ()=> pickMetal());
+  if (isMetalAcct) loadPmQuote(false);
   $('#fCur').addEventListener('change', e=>{
     if (!acctCtx || !acctCtx.stock){ $('#fSym').textContent = curSym(e.target.value); }
   });
   $('#fShares').addEventListener('input', ()=> updateInvestUI());
+  const costInput = $('#fCost');
+  if (costInput) costInput.addEventListener('input', ()=> updateInvestUI());
 
   const queryEl = $('#stockQuery');
   queryEl.addEventListener('input', e=>{
@@ -3524,50 +3868,125 @@ function unpickStock(){
   if (hint) hint.textContent = '支持 A 股、港股、美股与 ETF；选中后自动获取实时价格。';
 }
 
+function pickMetal(){
+  if (!acctCtx) return;
+  const sel = $('#fMetal');
+  if (!sel) return;
+  const prevName = $('#fName') ? $('#fName').value.trim() : '';
+  const oldMeta = acctCtx.metalId ? pmMeta(acctCtx.metalId) : null;
+  acctCtx.metalId = sel.value;
+  acctCtx.pmQuote = null;
+  const meta = pmMeta(acctCtx.metalId);
+  if (meta && $('#fName') && (!prevName || (oldMeta && prevName === oldMeta.name))) $('#fName').value = meta.name;
+  loadPmQuote(true);
+}
+
+async function loadPmQuote(silent){
+  if (!acctCtx || !acctCtx.metalId) return;
+  const token = ++stockSearchToken;
+  acctCtx.pmLoading = true;
+  updateInvestUI();
+  try {
+    const raw = await fetchPMQuotesData([{ metalId: acctCtx.metalId }]);
+    if (!acctCtx || token !== stockSearchToken) return;
+    const q = raw[acctCtx.metalId];
+    if (q){ acctCtx.pmQuote = q; }
+  } catch(e){}
+  acctCtx.pmLoading = false;
+  if (acctCtx) updateInvestUI();
+}
+
 function updateInvestUI(){
   if (!acctCtx) return;
   const catEl = $('#fCat');
   if (!catEl) return;
   const invest = catEl.value === 'invest';
+  const isMetal = catEl.value === 'metal';
   const linked = invest && !!acctCtx.stock;
   const q = acctCtx.quote;
   const sharesEl = $('#fShares');
   const shares = sharesEl ? Math.max(0, num(sharesEl.value)) : 0;
   const price = q ? quotePrice(q) : 0;
-  const auto = linked && shares > 0 && price > 0;
+  const pmMetaObj = isMetal ? pmMeta(acctCtx.metalId || ($('#fMetal') ? $('#fMetal').value : '')) : null;
+  const pmQ = isMetal ? acctCtx.pmQuote : null;
+  const pmPrice = pmQ ? quotePrice(pmQ) : 0;
+  const pmAuto = isMetal && !!pmMetaObj && shares > 0 && pmPrice > 0;
+  const auto = (linked && shares > 0 && price > 0) || pmAuto;
 
   const block = $('#investBlock');
   if (block) block.style.display = invest ? '' : 'none';
+  const pmb = $('#pmBlock');
+  if (pmb) pmb.style.display = isMetal ? '' : 'none';
   const sf = $('#sharesField');
-  if (sf) sf.style.display = linked ? '' : 'none';
+  if (sf) sf.style.display = (linked || isMetal) ? '' : 'none';
+  const sfl = $('#fSharesLabel');
+  if (sfl) sfl.innerHTML = isMetal
+    ? `持有量 <span class="opt">${pmMetaObj ? pmMetaObj.unit : '克'}</span>`
+    : `持仓数量 <span class="opt">股 / 份</span>`;
+  if (isMetal && sharesEl && pmMetaObj && pmMetaObj.unit === '千克') sharesEl.placeholder = '如 2.5';
+  else if (sharesEl) sharesEl.placeholder = isMetal ? '如 10' : '如 100';
+  const cf = $('#costField');
+  if (cf) cf.style.display = (invest || isMetal) ? '' : 'none';
+  const clab = $('#fCostLabel');
+  if (clab) clab.innerHTML = isMetal
+    ? `持仓成本 <span class="opt">每${pmMetaObj ? pmMetaObj.unit : '克'}</span>`
+    : `持仓成本 <span class="opt">每股 / 每份</span>`;
+  const ntf = $('#noteField');
+  if (ntf) ntf.style.display = invest ? 'none' : '';
   const nf = $('#nameField');
-  const showName = !invest || !!(acctCtx && acctCtx.showName);
+  const showName = (!invest && !isMetal) || !!(acctCtx && acctCtx.showName) || isMetal;
   if (nf) nf.style.display = showName ? '' : 'none';
   const manualBtn = $('#manualNameBtn');
   if (manualBtn) manualBtn.style.display = (invest && !linked && !showName) ? '' : 'none';
   const nlab = $('#fNameLabel');
-  if (nlab) nlab.textContent = invest ? '账户名称（可选）' : '账户名称';
+  if (nlab) nlab.textContent = (invest || isMetal) ? '账户名称（可选）' : '账户名称';
 
   const cur = $('#fCur');
   if (linked && cur){
     cur.value = marketMeta(acctCtx.stock.market).currency;
     cur.disabled = true;
+  } else if (isMetal && cur){
+    cur.value = 'CNY';
+    cur.disabled = true;
   } else if (cur){
     cur.disabled = false;
   }
+
+  const costEl = $('#fCost');
+  const cost = costEl ? Math.max(0, num(costEl.value)) : 0;
+  if (cur && $('#fCostSym')) $('#fCostSym').textContent = curSym(cur.value);
+  const costHint = $('#fCostHint');
+  if (costHint){
+    costHint.textContent = (cost > 0 && shares > 0)
+      ? `总成本 ≈ ${moneyPrice(cost * shares, cur ? cur.value : 'CNY')}（成本 × ${isMetal ? '持有量' : '持仓数量'}）`
+      : (cost > 0 ? `填了${isMetal ? '持有量' : '持仓数量'}后，会自动算出总成本` : '');
+  }
+
+  const pmHint = $('#pmQuoteHint');
+  if (pmHint){
+    if (!isMetal) pmHint.textContent = '';
+    else if (acctCtx.pmLoading) pmHint.textContent = '正在获取实时价格…';
+    else if (pmQ){
+      const cp = num(pmQ.changePct);
+      pmHint.innerHTML = `当前价 <b>${moneyPrice(pmPrice, 'CNY')}/${pmMetaObj ? pmMetaObj.unit : '克'}</b> · <span class="${cp>0?'q-up':cp<0?'q-down':'q-flat'}">${cp>0?'+':''}${cp.toFixed(2)}%</span> · ${esc(formatQuoteTime(pmQ.marketTime))} 绑定后市值自动按实时价计算`;
+    } else pmHint.textContent = '选择品种后将显示当前实时价。';
+  }
+
 
   const amt = $('#fAmt');
   const amtLab = $('#fAmtLabel');
   const hint = $('#fAmtHint');
   if (cur && $('#fSym')) $('#fSym').textContent = curSym(cur.value);
-  if (amtLab) amtLab.textContent = auto ? '市值（自动计算）' : (invest ? '当前市值' : '当前余额');
+  if (amtLab) amtLab.textContent = auto ? '市值（自动计算）' : (invest ? '当前市值' : (isMetal ? '当前市值' : '当前余额'));
   if (amt){
     amt.readOnly = auto;
     if (auto){
-      amt.value = round2(shares * price);
-      if (hint) hint.textContent = `按现价 ${moneyPrice(price, cur ? cur.value : 'CNY')} × ${fmt(shares, shares % 1 ? 2 : 0)} 计算，行情刷新后自动更新`;
+      amt.value = round2(shares * (pmAuto ? pmPrice : price));
+      if (hint) hint.textContent = pmAuto
+        ? `按现价 ${moneyPrice(pmPrice, 'CNY')}/${pmMetaObj ? pmMetaObj.unit : '克'} × ${fmt(shares, shares % 1 ? 2 : 0)} ${pmMetaObj ? pmMetaObj.unit : '克'}计算，行情刷新后自动更新`
+        : `按现价 ${moneyPrice(price, cur ? cur.value : 'CNY')} × ${fmt(shares, shares % 1 ? 2 : 0)} 计算，行情刷新后自动更新`;
     } else if (hint){
-      hint.textContent = linked ? '填写持仓数量后，市值会按实时价格自动计算。' : '';
+      hint.textContent = linked ? '填写持仓数量后，市值会按实时价格自动计算。' : (isMetal ? (acctCtx.pmLoading ? '正在获取实时价格…' : '填写持有量后，市值会按实时价格自动计算。') : '');
     }
   }
   renderStockPicked();
@@ -3611,7 +4030,9 @@ function submitAccountForm(form){
   const type = form.dataset.type === 'liability' ? 'liability' : 'asset';
   const category = $('#fCat').value;
   const isInvest = category === 'invest';
+  const isMetal = category === 'metal';
   const linked = isInvest && acctCtx && acctCtx.stock;
+  const metalLinked = isMetal && acctCtx && acctCtx.metalId;
   let currency = $('#fCur').value;
   let name = $('#fName').value.trim();
   let symbol = '';
@@ -3619,6 +4040,7 @@ function submitAccountForm(form){
   let code = '';
   let shares = 0;
   let quote = null;
+  let metalId = '';
 
   if (linked){
     symbol = acctCtx.stock.symbol;
@@ -3632,6 +4054,16 @@ function submitAccountForm(form){
     name = '投资账户';
   }
 
+  if (metalLinked){
+    metalId = acctCtx.metalId;
+    const pm = pmMeta(metalId);
+    shares = Math.max(0, num($('#fShares').value));
+    quote = acctCtx.pmQuote || null;
+    currency = 'CNY';
+    code = pm.tag;
+    if (!name) name = pm.name;
+  }
+
   if (!name){
     toast('请填写账户名称', true);
     $('#fName').focus();
@@ -3643,22 +4075,34 @@ function submitAccountForm(form){
     const p = quotePrice(quote);
     if (p > 0) balance = round2(shares * p);
   }
+  if (metalLinked && shares > 0 && quote){
+    const p = quotePrice(quote);
+    if (p > 0) balance = round2(shares * p);
+  }
   if (linked && shares <= 0 && !(balance > 0)){
     toast('请填写持仓数量或市值', true);
     if ($('#fShares')) $('#fShares').focus();
     return;
   }
+  if (metalLinked && shares <= 0 && !(balance > 0)){
+    toast('请填写持有量或市值', true);
+    if ($('#fShares')) $('#fShares').focus();
+    return;
+  }
 
   const note = $('#fNote').value.trim();
+  const cost = (isInvest || isMetal) ? Math.max(0, num($('#fCost') ? $('#fCost').value : 0)) : 0;
   const archived = $('#fArchived') ? $('#fArchived').classList.contains('on') : false;
   const payload = {
     name, type, category, currency, balance: round2(balance), note, archived,
+    cost,
     symbol: linked ? symbol : '',
     market: linked ? market : '',
-    code: linked ? code : '',
-    shares: linked ? shares : 0,
-    quote: linked ? quote : null,
-    autoName: !!linked
+    code: linked ? code : (metalLinked ? code : ''),
+    metalId: metalLinked ? metalId : '',
+    shares: (linked || metalLinked) ? shares : 0,
+    quote: (linked || metalLinked) ? quote : null,
+    autoName: !!(linked || metalLinked)
   };
 
   if (editing){
@@ -3669,8 +4113,8 @@ function submitAccountForm(form){
   save();
   closeModal();
   render();
-  if (linked) refreshQuotes({ silent:true });
-  toast(editing ? '账户已更新' : (linked ? '账户已添加，已关联实时行情' : '账户已添加'));
+  if (linked || metalLinked) refreshQuotes({ silent:true });
+  toast(editing ? '账户已更新' : ((linked || metalLinked) ? '账户已添加，已关联实时行情' : '账户已添加'));
 }
 
 function deleteAccount(id){
@@ -3713,7 +4157,7 @@ function exportJSON(){
 }
 
 function exportCSV(){
-  const rows = [['类型','类别','账户','代码','币种','余额','持仓数量','折合人民币','备注','是否归档']];
+  const rows = [['类型','类别','账户','代码','币种','余额','持仓数量','持仓成本','折合人民币','备注','是否归档']];
   state.accounts.forEach(a=>{
     rows.push([
       a.type === 'asset' ? '资产' : '负债',
@@ -3723,6 +4167,7 @@ function exportCSV(){
       a.currency,
       a.balance,
       a.shares || '',
+      a.cost || '',
       round2(toCNY(a.balance, a.currency)),
       a.note || '',
       a.archived ? '是' : '否'
@@ -3932,6 +4377,8 @@ function handleViewClick(e){
     refreshQuotes({ silent:false });
     return;
   }
+  if (act === 'metals-refresh'){ refreshMetals({ silent:false }); return; }
+  if (act === 'fx-refresh'){ refreshFx({ silent:false }); return; }
   if (act === 'auto-quote-toggle'){
     state.settings.autoQuote = !state.settings.autoQuote;
     save(); render();
@@ -4060,11 +4507,21 @@ function handleModalClick(e){
   if (state.settings.autoQuote && state.accounts.some(a=>a.symbol)){
     setTimeout(()=> refreshQuotes({ silent:true }), 400);
   }
+  setTimeout(()=> refreshFx({ silent:true }), 600);
   setInterval(()=>{
-    if (document.visibilityState === 'visible') maybeAutoRefreshQuotes();
-  }, 60000);
+    if (document.visibilityState !== 'visible') return;
+    maybeAutoRefreshQuotes();
+    if (Date.now() - ui.fx.at >= FX_REFRESH_MS - 1000) refreshFx({ silent:true });
+    if (ui.page === 'metals' && !$('#modalRoot').classList.contains('open')){
+      if (Date.now() - ui.metals.at >= METALS_LIVE_MS) refreshMetals({ silent:true });
+    }
+  }, 1000);
   document.addEventListener('visibilitychange', ()=>{
-    if (document.visibilityState === 'visible') maybeAutoRefreshQuotes();
+    if (document.visibilityState === 'visible'){
+      maybeAutoRefreshQuotes();
+      if (Date.now() - ui.fx.at > 10000) refreshFx({ silent:true });
+      if (ui.page === 'metals' && Date.now() - ui.metals.at > 5000) refreshMetals({ silent:true });
+    }
   });
 })();
 </script>
