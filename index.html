@@ -816,7 +816,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;min-height:64px;lin
    ============================================================ */
 
 const STORE_KEY = 'personal_ledger_v1';
-const APP_VERSION = '1.8.6';;
+const APP_VERSION = '1.8.7';;
 
 const CURRENCIES = {
   CNY:{ name:'人民币', sym:'¥' },
@@ -2063,7 +2063,12 @@ async function refreshMetals(opts){
   try {
     const items = await fetchMetalQuotes();
     if (items.length){
-      ui.metals.items = items;
+      /* 合并更新：新数据只覆盖对应品种，未返回的品种保留上一次的值 */
+      items.forEach(q=>{
+        const idx = ui.metals.items.findIndex(x=>x.id === q.id);
+        if (idx >= 0) ui.metals.items[idx] = q;
+        else ui.metals.items.push(q);
+      });
       ui.metals.at = Date.now();
       if (ui.page === 'metals') updateMetalsView();
     }
