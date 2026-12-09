@@ -816,7 +816,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;min-height:64px;lin
    ============================================================ */
 
 const STORE_KEY = 'personal_ledger_v1';
-const APP_VERSION = '1.8.7';;
+const APP_VERSION = '1.9.0';;
 
 const CURRENCIES = {
   CNY:{ name:'人民币', sym:'¥' },
@@ -1017,8 +1017,9 @@ function quotePrice(q){
   if (p > 0) return p;
   return num(q.prevClose);
 }
-function moneyPrice(price, cur){
-  return curSym(cur) + fmt(Number(price)||0, 2);
+function moneyPrice(price, cur, d){
+  const digits = d === undefined ? ((cur === 'USD' || cur === 'HKD') ? 3 : 2) : d;
+  return curSym(cur) + fmt(Number(price)||0, digits);
 }
 function formatQuoteTime(t){
   const s = String(t||'');
@@ -1448,6 +1449,8 @@ async function fetchPMQuotesData(pmList){
   return out;
 }
 
+let quotesSaveAt = 0;
+
 async function refreshQuotes(opts){
   const silent = !!(opts && opts.silent);
   const stockList = stockQuoteAccounts();
@@ -1491,7 +1494,7 @@ async function refreshQuotes(opts){
     }
     if (updated){
       state.quotesUpdatedAt = Date.now();
-      save();
+      if (Date.now() - quotesSaveAt >= 30000){ save(); quotesSaveAt = Date.now(); }
       const modalOpen = $('#modalRoot').classList.contains('open');
       if (!hasActiveInput() && !modalOpen) render();
       if (!silent) toast(`行情已更新 · ${updated} 个标的`);
@@ -1512,7 +1515,7 @@ function maybeAutoRefreshQuotes(){
   if (!state || !state.settings.autoQuote) return;
   if (!linkedQuoteAccounts().length) return;
   if ($('#modalRoot').classList.contains('open') || ui.draft) return;
-  if (Date.now() - (state.quotesUpdatedAt || 0) < 55000) return;
+  if (Date.now() - (state.quotesUpdatedAt || 0) < 10000) return;
   refreshQuotes({ silent:true });
 }
 
@@ -3324,7 +3327,7 @@ function renderSettings(){
         <div class="sc"><button class="switch ${listening?'on':''}" data-act="hide-toggle" aria-label="隐藏金额"></button></div>
       </div>
       <div class="set-row">
-        <div><div class="sl">实时行情自动刷新</div><div class="sd">每分钟更新已关联的股票 / ETF / 贵金属价格</div></div>
+        <div><div class="sl">实时行情自动刷新</div><div class="sd">页面可见时约每 10 秒更新股票 / ETF / 贵金属价格</div></div>
         <div class="sc"><button class="switch ${state.settings.autoQuote?'on':''}" data-act="auto-quote-toggle" aria-label="自动刷新行情"></button></div>
       </div>
       <div class="set-row">
