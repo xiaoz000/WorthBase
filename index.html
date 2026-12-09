@@ -816,7 +816,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical;min-height:64px;lin
    ============================================================ */
 
 const STORE_KEY = 'personal_ledger_v1';
-const APP_VERSION = '1.8.3';;
+const APP_VERSION = '1.8.6';;
 
 const CURRENCIES = {
   CNY:{ name:'人民币', sym:'¥' },
@@ -833,12 +833,12 @@ const FX_LIST = [
   { cur:'JPY', secid:'133.JPYCNH', div:100, d:6 },
   { cur:'GBP', secid:'133.GBPCNH', div:1,   d:4 }
 ];
-const FX_REFRESH_MS = 1000;
+const FX_REFRESH_MS = 30000;
 const FX_SAVE_MS = 30000;
 const PM_LIST = [
   { id:'AUTD',   tag:'Au(T+D)',  name:'黄金T+D',  secid:'118.AUTD',   unit:'克',   d:2 },
   { id:'AGTD',   tag:'Ag(T+D)',  name:'白银T+D',  secid:'118.AGTD',   unit:'千克', d:0 },
-  { id:'SHAU',   tag:'Au99.99',  name:'黄金9999', secid:'118.SHAU',   unit:'克',   d:2 },
+  { id:'SHAU',   tag:'Au99.99',  name:'黄金9999', secid:'118.AU9999', unit:'克',   d:2 },
   { id:'AU9995', tag:'Au99.95',  name:'黄金9995', secid:'118.AU9995', unit:'克',   d:2 },
   { id:'SHAG',   tag:'Ag99.9',   name:'上海银',   secid:'118.SHAG',   unit:'千克', d:0 },
   { id:'PT9995', tag:'Pt99.95',  name:'铂金9995', secid:'118.PT9995', unit:'克',   d:2 },
@@ -1292,7 +1292,7 @@ function emJsonpText(url){
     s.src = url + '&cb=' + cb;
     s.onerror = ()=> finish('');
     document.head.appendChild(s);
-    setTimeout(()=>finish(''), 6000);
+    setTimeout(()=>finish(''), 2000);
   });
 }
 
@@ -1929,14 +1929,14 @@ async function copySyncCode(){
 }
 
 /* ---------------- 贵金属行情 ---------------- */
-const METALS_LIVE_MS = 1000;
+const METALS_LIVE_MS = 10000;
 const METALS = [
   { id:'GC00Y', name:'COMEX黄金', secid:'101.GC00Y', unit:'美元/盎司', cur:'USD', d:2, group:'gold' },
   { id:'XAU',   name:'伦敦金',    secid:'122.XAU',   unit:'美元/盎司', cur:'USD', d:2, group:'gold' },
-  { id:'SHAU',  name:'黄金9999',  secid:'118.SHAU',  unit:'元/克',     cur:'CNY', d:2, group:'gold' },
+  { id:'AU9999', name:'黄金9999',  secid:'118.AU9999',  unit:'元/克',     cur:'CNY', d:2, group:'gold' },
   { id:'SI00Y', name:'COMEX白银', secid:'101.SI00Y', unit:'美元/盎司', cur:'USD', d:3, group:'silver' },
   { id:'XAG',   name:'伦敦银',    secid:'122.XAG',   unit:'美元/盎司', cur:'USD', d:3, group:'silver' },
-  { id:'agm',   name:'沪银主连',  secid:'113.agm',   unit:'元/千克',   cur:'CNY', d:0, group:'silver' }
+  { id:'AGTD', name:'白银T+D', secid:'118.AGTD', unit:'元/千克', cur:'CNY', d:0, group:'silver' }
 ];
 const METAL_GROUPS = [
   { key:'gold',   label:'黄金', sub:'国际金价 · 国内金价' },
@@ -1987,7 +1987,7 @@ async function fetchMetalQuotes(){
   METALS.forEach(meta=>{
     const key = meta.secid.toLowerCase();
     const hit = items.find(it=> (String(it.f13) + '.' + String(it.f12)).toLowerCase() === key);
-    if (hit){
+    if (hit && num(hit.f2) > 0){
       out.push({
         id: meta.id, name: meta.name, unit: meta.unit, cur: meta.cur, d: meta.d, group: meta.group,
         price: num(hit.f2), pct: num(hit.f3), change: num(hit.f4), prev: num(hit.f18),
@@ -2091,7 +2091,7 @@ function renderMetals(){
     </div>
   </section>
   <div id="metalsRoot">${metalsGridsHtml()}</div>
-  <p class="hint" style="max-width:720px">黄金：COMEX 黄金、伦敦金、黄金9999；白银：COMEX 白银、伦敦银、沪银主连。行情来自东方财富，页面可见时约每 1 秒自动刷新，仅供参考，不构成交易依据。</p>`;
+  <p class="hint" style="max-width:720px">黄金：COMEX 黄金、伦敦金、黄金9999；白银：COMEX 白银、伦敦银、白银T+D。行情来自东方财富，页面可见时约每 10 秒自动刷新，仅供参考，不构成交易依据。</p>`;
 }
 
 /* ---------------- 实时汇率 ---------------- */
@@ -3337,7 +3337,7 @@ function renderSettings(){
         <thead><tr><th>货币</th><th>实时汇率</th><th>折算说明</th></tr></thead>
         <tbody>${rateRows}</tbody>
       </table>
-      <p class="hint" style="margin:10px 0 0">汇率来自东方财富离岸人民币实时报价，页面可见时约每 1 秒自动刷新。所有跨币种账户会按实时汇率折算。</p>
+      <p class="hint" style="margin:10px 0 0">汇率来自东方财富离岸人民币实时报价，页面可见时约每 30 秒自动刷新。所有跨币种账户会按实时汇率折算。</p>
     </section>
 
     <section class="card">
